@@ -1,0 +1,40 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isLoggedIn() { return request.auth != null; }
+    function isOwner(uid) {
+      return isLoggedIn() && request.auth.uid == uid;
+    }
+    function validKaryawan(d) {
+      return d.nama is string && d.nama.size() > 0
+        && d.divisi in ['Engineering', 'Finance', 'HR', 'Marketing', 'Sales']
+        && d.gajiPokok is int && d.gajiPokok > 0
+        && d.aktif is bool && d.skills is list;
+    }
+
+    match /users/{uid} {
+      allow read: if isLoggedIn();
+      allow write: if isOwner(uid);
+    }
+    match /karyawan/{nik} {
+      allow read: if isLoggedIn();
+      allow create, update: if isLoggedIn() && validKaryawan(request.resource.data);
+      allow delete: if false;
+      match /log_aktivitas/{logId} {
+        allow read: if isLoggedIn();
+        allow create: if isLoggedIn()
+          && request.resource.data.olehUid == request.auth.uid;
+        allow update, delete: if false;
+      }
+    }
+    match /statistik/{docId} {
+      allow read, write: if isLoggedIn();
+    }
+    match /fcm_tokens/{uid} {
+      allow read, write: if isOwner(uid);
+    }
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

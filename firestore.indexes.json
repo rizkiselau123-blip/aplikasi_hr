@@ -1,0 +1,22 @@
+{
+  "indexes": [
+    {
+      "collectionGroup": "karyawan",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "aktif", "order": "ASCENDING" },
+        { "fieldPath": "namaLower", "order": "ASCENDING" }
+      ]
+    },
+    {
+      "collectionGroup": "karyawan",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "aktif", "order": "ASCENDING" },
+        { "fieldPath": "divisi", "order": "ASCENDING" },
+        { "fieldPath": "namaLower", "order": "ASCENDING" }
+      ]
+    }
+  ],
+  "fieldOverrides": []
+}
